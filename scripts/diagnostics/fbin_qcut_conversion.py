@@ -8,9 +8,10 @@
 那一塊主要是由 q_gamma 外推出來的，不是 CMD 直接量到的。拿 f_bin 跟文獻
 並排之前，要先換到同一個 q 區間。
 
-換算式（p(q) ∝ q^g，q ∈ [q_min, 1]，g != -1）：
+換算式（p(q) ∝ q^g，q ∈ [q_min, 1]，q_c 先夾到 [q_min, 1]）：
 
-    f(q > q_c) = f_bin * (1 - q_c^(g+1)) / (1 - q_min^(g+1))
+    f(q > q_c) = f_bin * (1 - q_c^(g+1)) / (1 - q_min^(g+1))      g != -1
+    f(q > q_c) = f_bin * ln(q_c) / ln(q_min)                        g == -1
 
 每次重複各自用自己的 (f_bin, q_gamma) 換算，再取平均與樣本標準差
 （ddof=1），所以 f_bin 與 q_gamma 的相關有被保留。只做這個代數換算，
@@ -38,14 +39,19 @@ Q_CUTS = [0.2, 0.3, 0.4, 0.5, 0.6, 0.7]
 def frac_above(q_c, g, q_min):
     """p(q) ∝ q^g 在 [q_min, 1] 上，q > q_c 所佔比例。"""
     g = np.asarray(g, float)
-    if np.any(np.isclose(g, -1.0)):
-        raise ValueError("q_gamma = -1 需要對數形式，這裡沒有實作")
+    q_c = min(max(q_c, q_min), 1.0)  # 門檻低於 q_min 時，全部雙星都在門檻以上
     e = g + 1.0
-    return (1.0 - q_c ** e) / (1.0 - q_min ** e)
+    # (1 - q^e)/e 在 e→0 的極限是 -ln q；用 expm1 讓 e≈0 時數值穩定
+    num = np.where(np.isclose(e, 0.0), -np.log(q_c), -np.expm1(e * np.log(q_c)) / np.where(e == 0, 1.0, e))
+    den = np.where(np.isclose(e, 0.0), -np.log(q_min), -np.expm1(e * np.log(q_min)) / np.where(e == 0, 1.0, e))
+    return num / den
 
 
 def run(npz: Path, key: str, q_min: float) -> dict:
     C = np.load(npz)[key]
+    if C.ndim != 2 or len(C) < 2:
+        raise ValueError(f"{npz} 的 {key} 只有 {len(C) if C.ndim == 2 else 0} 次重複；"
+                         "樣本標準差至少需要 2 次，請用合併後的 npz")
     fbin, qg = C[:, I_FBIN], C[:, I_QG]
     rows = [{"q_cut": q_min, "mean": float(fbin.mean()),
              "std": float(fbin.std(ddof=1))}]
@@ -55,7 +61,7 @@ def run(npz: Path, key: str, q_min: float) -> dict:
                      "std": float(x.std(ddof=1))})
     below03 = 1.0 - frac_above(0.3, qg, q_min)
     return {
-        "source": str(npz.relative_to(ROOT)).replace("\\", "/"),
+        "source": (str(npz.relative_to(ROOT)) if npz.is_relative_to(ROOT) else str(npz)).replace("\\", "/"),
         "key": key, "n_repeats": int(len(C)), "q_min": q_min,
         "q_gamma_mean": float(qg.mean()),
         "share_of_binaries_with_q_below_0p3": float(below03.mean()),
