@@ -32,15 +32,25 @@
   不貼進任何訊息）：
   `ssh -i ~/.ssh/senior24_ed25519 estopic@100.96.152.16`，專案在
   `/home/estopic/m45_membership`。
-- **權限範圍**：只做本專案的工作——在 `~/m45_membership` 內 `git pull`、
-  跑計算、讀結果。不動 `estopic` 帳號的其他檔案、不改系統設定、不裝
+- **權限範圍**：只做本專案的工作——在 `~/m45_membership` 與
+  `~/m45_runs/` 內同步程式、跑計算、讀結果。不動 `estopic` 帳號的其他檔案、不改系統設定、不裝
   系統套件（Python 套件裝在使用者層級或專案 venv），不碰別人正在跑的
   行程；`pgrep` 看到不是自己啟動的工作就不要 kill。
-- **長時間工作**：`nohup ... > logs/<label>.out 2>&1 &`，輸出寫在
-  `results/`；跑完把要保留的結果拉回本機、開 PR 進版控（senior24 上沒有
-  可推送的 git 憑證，也不要放）。
+- **固定程式版本**：每個工作用自己的 worktree，固定在要跑的 commit，
+  不在共用的 `~/m45_membership` 上 `git pull`／`checkout`（別的工作可能
+  正在讀那份程式或網格）：
+  `git -C ~/m45_membership fetch origin && git -C ~/m45_membership worktree add ~/m45_runs/<label> <commit>`，
+  再 `git -C ~/m45_runs/<label> log -1` 核對 commit。需要尚未合併分支的
+  工作就填那個分支的 commit。
+- **一次只跑一個滿核工作**：用共用鎖准入，拿不到鎖就不啟動：
+  `cd ~/m45_runs/<label> && mkdir -p logs && nohup flock -n ~/m45_senior24.lock <指令> > logs/<label>.out 2>&1 &`。
+  `flock -n` 拿不到鎖會立刻結束（log 裡沒有程式輸出），先等前一個跑完
+  （`pgrep -af flock` 查看）。輸出寫在該 worktree 的 `results/`；跑完把
+  要保留的結果拉回本機、開 PR 進版控（senior24 上沒有可推送的 git 憑證，
+  也不要放），再 `git -C ~/m45_membership worktree remove ~/m45_runs/<label>`。
 - **派工服務**：`cloud_queue.py` 依賴協調 VM，停用期間 `cloud_queue.txt`
-  不會自動派工；要跑的工作直接在 senior24 啟動，並在 PR 裡記錄指令。
+  不會自動派工，也不要往裡面加新工作；要跑的工作直接在 senior24 啟動，
+  並在 PR 裡記錄指令。沒有權限的 agent 交接方式見 `CONTRIBUTING.md` 零之五。
 - 協調 VM 若恢復，舊規則（使用者在瀏覽器 SSH 分頁貼指令）見 git 歷史
   中本節的前一版。
 

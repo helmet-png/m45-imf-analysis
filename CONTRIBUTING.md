@@ -190,20 +190,24 @@ CodeRabbit 的審查額度是全 repo 共用、有上限的。沒有東西值得
 
 ## 零之五、senior24 存取權
 
-**2026-11 更新**：協調 VM（`control-center`）隨 GCP 試用期結束停用，原本
-「使用者在瀏覽器 SSH 分頁登入協調 VM、再跳到 senior24」的路徑已失效。
+協調 VM（`control-center`）目前停用，`cloud_queue.py` 不會派工。
 
 - senior24（`100.96.152.16`，Tailscale 內網位址）只能從加入同一個 tailnet
   的機器連線，並且要用 `estopic` 帳號 `authorized_keys` 裡登記過的金鑰。
-- **每個人／每台電腦各用自己的金鑰**：在自己電腦 `ssh-keygen -t ed25519`
-  產生，只把 `.pub` 公鑰交給能登入 senior24 的人加入 `authorized_keys`。
-  **私鑰絕不傳給別人、不貼進聊天或 repo**；私鑰一旦出現在訊息裡就視為
-  外洩，要換新並從 `authorized_keys` 移除舊公鑰。
-- 目前被授權直接連線的 agent 環境只有 Albert 的筆電（使用者明確授權）；
-  其他 agent 預設仍沒有金鑰，不要嘗試繞過。在 senior24 上只做本專案工作，
-  範圍見 `CLAUDE.md`「senior24 存取」一節。
-- 協調 VM 停用期間 `cloud_queue.py` 不會派工，工作直接在 senior24 以
-  `nohup` 啟動，指令與結果記進 PR／`RESULTS_LOG.md`。
+- **目前只有 Albert 的筆電（含上面執行的 agent）獲授權直接連線。**
+  其他電腦或 agent 要加入，必須先取得使用者明確授權，才能把公鑰登記進
+  `authorized_keys`；沒有授權不要登記，也不要嘗試繞過。
+- **每台電腦各用自己的金鑰**，產生時固定檔名，與 `CLAUDE.md` 的連線指令
+  一致：`ssh-keygen -t ed25519 -f ~/.ssh/senior24_ed25519`，只交出
+  `.pub` 公鑰。**私鑰絕不傳給別人**；只要私鑰離開產生它的那台電腦
+  （出現在任何訊息、repo——包括曾經 commit 又刪掉——或分享出去的檔案），
+  就視為外洩：產生新金鑰、登記新公鑰，並從 `authorized_keys` 移除舊公鑰。
+- 在 senior24 上只做本專案工作，範圍與啟動方式見 `CLAUDE.md`
+  「senior24 存取」一節；指令與結果記進 PR／`RESULTS_LOG.md`。
+- **沒有權限的 agent 需要 senior24 跑工作時**：把完整指令（含要跑的
+  commit）寫進 PR 描述或 `WORK_BOARD.md` 的任務說明，請使用者交給
+  Albert 的筆電啟動；結果由啟動的一方開 PR 回傳。不要往
+  `cloud_queue.txt` 加工作——協調 VM 停用期間沒有人會讀它。
 
 ---
 
@@ -212,6 +216,7 @@ CodeRabbit 的審查額度是全 repo 共用、有上限的。沒有東西值得
 派工清單是公開 repo 根目錄的 `cloud_queue.txt`。新增或修改工作時走一般
 PR 流程，且佇列項目引用的腳本必須已先合併進 `main`；協調 VM 同步最新
 `main` 後才會讀到新工作。格式見 `ops/cloud_queue.py` 檔頭說明。
+協調 VM 目前停用，這份清單暫時不會被讀取，停用期間不要新增工作（見零之五）。
 
 ---
 
