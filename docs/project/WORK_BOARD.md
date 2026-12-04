@@ -238,6 +238,18 @@ queue.txt，但循序佇列還沒輪到，認領前先查 logs/queue_done.txt �
 
 | 任務名稱 | 狀態 | 開始日期／指派時間 | 輸入參數 | 輸出參數 |
 |---|---|---|---|---|
+| b7_control／b7_depth_spread（B7） | 尚未進行 | 指派時間：2026-11-06 | headline 設定（config C、N=40,000、精修 3,3,3），repeat-offset 0–4；depth 組多 `--depth-spread` | 10 個 `fit_real_*_r{0..4}.npz`，逐 offset 配對的 alpha／f_bin／dav／q_gamma 差 |
+
+b7_control／b7_depth_spread：協調 VM 停用，不走 `cloud_queue.txt`，照
+`CLAUDE.md`「senior24 存取」在 senior24 直接啟動（固定 commit 的 worktree、
+`flock` 准入，一次一個）。每組指令（`<k>` = 0–4）：
+`python scripts/core/fit_real.py --procs 24 --n-syn 40000 --repeats 1 --repeat-offset <k> --refines 3,3,3 --configs C --tag _b7_control_r<k>`；
+depth 組同一行加 `--depth-spread`、tag 改 `_b7_depth_spread_r<k>`。
+單次耗時參考 `p2_free_lowmass_r*`（同為 headline 規模單次重複）。
+control 組同時回答 headline 換成接上 A6 排除的現行程式後動了多少。
+
+| 任務名稱 | 狀態 | 開始日期／指派時間 | 輸入參數 | 輸出參數 |
+|---|---|---|---|---|
 | pyupmask_completeness_test（C8） | 尚未進行 | 指派時間：2026-08-13 | 已知數量、已知位置（自行 μ、視差 π）的合成成員星，混入真實場星資料 | 完整度（召回率）對半徑 r／星等 G 的分箱曲線 |
 
 pyupmask_completeness_test：量 pyUPMASK 成員判定的完整度隨半徑/
