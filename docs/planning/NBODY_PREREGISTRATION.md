@@ -66,7 +66,7 @@
 - 恆星演化：`--stellar-evolution 1 --bse-metallicity 0.02`
   （mcluster `-Z 0.02` 一致）。2026-11-06 補註：0.02 跟前向模型的
   Z≈0.0144 不一致（`LIMITATIONS.md` D25）。主設定不變；Z=0.0144 的三個
-  中央 seed（`petar_m45_zcheck_grid.csv`）是事後加的敏感度組，不是預先
+  中央 seed（`scripts/nbody_petar/grids/petar_m45_zcheck_grid.csv`）是事後加的敏感度組，不是預先
   註冊的檢定，結果只用來判斷這個差異能不能忽略。
 
 ---

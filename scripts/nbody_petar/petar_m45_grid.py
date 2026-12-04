@@ -78,7 +78,7 @@ ORBIT_JSON = HERE / "results" / "m45_orbit_init.json"  # m45_orbit_init.py 的�
 # 訓練網格都是這種）照當時實際用的 0.02 渲染，舊結果因此仍可逐字重現。
 # 0.02 是 Hurley SSE/BSE 的「太陽」慣例；前向模型（PARSEC，Z☉=0.0152，
 # headline MH=-0.022）對應的絕對 Z 約 0.0144。兩種對齊方式（絕對 Z 或
-# 相對各自太陽值）哪個才對沒有定論，先用 petar_m45_zcheck_grid.csv 量敏感度。
+# 相對各自太陽值）哪個才對沒有定論，先用 grids/petar_m45_zcheck_grid.csv 量敏感度。
 LEGACY_Z = 0.02
 # Hurley et al. (2000) SSE 擬合公式的適用範圍。
 Z_RANGE = (1e-4, 0.03)
@@ -306,7 +306,7 @@ def run_self_test() -> dict:
     """
     import re
 
-    grid_paths = [HERE / "petar_m45_grid.csv", HERE / "petar_m45_training_grid.csv"]
+    grid_paths = [HERE / "scripts" / "nbody_petar" / "grids" / "petar_m45_grid.csv", HERE / "scripts" / "nbody_petar" / "grids" / "petar_m45_training_grid.csv"]
     checked = 0
     mismatches = []
     for grid_path in grid_paths:
@@ -353,7 +353,7 @@ def run_self_test() -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--grid", type=Path, default=HERE / "petar_m45_grid.csv")
+    parser.add_argument("--grid", type=Path, default=HERE / "scripts" / "nbody_petar" / "grids" / "petar_m45_grid.csv")
     parser.add_argument("--run-id")
     parser.add_argument("--output-json", type=Path)
     parser.add_argument("--self-test", action="store_true")
