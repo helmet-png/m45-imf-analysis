@@ -91,6 +91,11 @@
   敘事（改記在本節）、commit trailer 範例不再寫死模型名稱、第四節
   「花 token 去猜」改成直接描述要做的事，並移除指向不存在章節「三、
   雲端 worker」的引用。
+- 2026-11：協調 VM（`control-center`）隨 GCP 試用期結束停用，原本「使用者
+  在瀏覽器 SSH 分頁登入協調 VM、再跳到 senior24」的路徑失效。零之五改寫
+  為 Tailscale＋每台電腦專用金鑰、只授權 Albert 的筆電；`CLAUDE.md` 同步
+  改寫 senior24 存取一節，加上每個工作固定 commit 的 worktree 與
+  `flock` 單一工作准入（手動啟動的工作不受 `cloud_queue.py` 的 slot 限制）。
 
 ## AGENTS.md
 
