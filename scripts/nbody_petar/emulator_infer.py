@@ -223,6 +223,9 @@ def main():
     ap.add_argument("--tag", default="")
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args()
+    # 衍生種子最大到 seed + 1000 + sbc_trials，須留在 NumPy RandomState 的 [0, 2**32) 內。
+    if not 0 <= args.seed < 2**32 - 1000 - args.sbc_trials:
+        ap.error(f"--seed must be in [0, {2**32 - 1000 - args.sbc_trials})")
     if args.self_test:
         print(json.dumps(run_self_test(), indent=2))
         return
@@ -285,7 +288,10 @@ def main():
     np.savez_compressed(out.with_suffix(".npz"), chain=saved_chain, log_prob=saved_lp,
                         theta_names=np.array(THETA_NAMES))
     print(f"wrote {out.with_suffix('.json')} and .npz", flush=True)
-    if sbc:
+    if sbc and sbc.get("status") == "incomplete_sampling":
+        print(f"SBC incomplete_sampling: {len(sbc['failed_trials'])}/{sbc['n_trials']} trials failed; "
+              "no p-values reported", flush=True)
+    elif sbc:
         print("SBC p-values:", {k: round(v["p_value"], 3) for k, v in sbc["per_parameter"].items()})
 
 
