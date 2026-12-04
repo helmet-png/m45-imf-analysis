@@ -4,7 +4,7 @@
 工具：pyUPMASK（Pera et al. 2021），對照 Hunt & Reffert 2023（以下簡稱 HR23）
 狀態：第 1 步（成員判定）已跑通並做過穩健性檢驗；第 2–5 步見
 `docs/planning/PDMF_TO_IMF_PLAN.md`。方法演進與已推翻結論見
-[CHANGELOG.md](../../CHANGELOG.md)。
+[CHANGELOG.md](../project/CHANGELOG.md)。
 
 ## 一、結論
 
@@ -110,8 +110,8 @@ gnomonic 切平面投影而非直接餵 RA/Dec——dec = 24° 處 RA 一度只�
   不要做逐星消光修正。
 - 前 N 名重合度比對（不依賴任一方門檻的比較方式）。
 - 第 2 步（前向模型逐半徑 α(<r)）：正式統計版四組已完成，見
-  `README.md`「質量分層」。第 3 步（LIMEPY 多質量模型）：模型完成，
-  探索性交叉比對已做，正式版待重做。第 4 步（放大搜尋半徑）：尚未
+  `README.md`「質量分層」。第 3 步（LIMEPY 多質量模型）：正式徑向交叉
+  核對已完成，但模型端仍無 bootstrap 誤差棒。第 4 步（放大搜尋半徑）：尚未
   開始。第 5 步（N-body）：探索性 pilot 已完成，正式校準待第 2 步
   `_final` 結果。完整規劃與最新狀態見
   `docs/planning/PDMF_TO_IMF_PLAN.md`。
