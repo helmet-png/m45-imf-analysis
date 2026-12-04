@@ -39,7 +39,7 @@ p(θ_初始條件 | 觀測)。只有 smoke test（S0-S4）量出單次 run 時�
    對解析假模擬器做留出測試）。
 
 訓練資料狀態（2026-10-05）：訓練網格 430 筆中前 95 筆用原版 PeTar、其餘
-335 筆用能量記帳修補版（`nbody_setup/petar_moving_frame_energy.patch`）。
+335 筆用能量記帳修補版（`setup/nbody/petar_moving_frame_energy.patch`）。
 原版 run 在開潮汐＋恆星演化時沒有可用的逐筆積分品質指標，且「修補不改動力學」
 尚未直接驗證（`docs/planning/NBODY_PREREGISTRATION.md` 五節「待驗證」），
 混用兩組前先確認該項，或只用修補版訓練並比較差異。
@@ -136,7 +136,7 @@ THETA_PRIOR_HIGH = np.array([1700.0, 0.95, 4.5, 0.5, 2.7, 1.3])
 
 
 # ═══════════════ 核心 1：訓練 GP 模擬器 ═══════════════
-def fit_emulators(X: np.ndarray, Y: np.ndarray, stat_names: list[str]) -> dict:
+def fit_emulators(X: np.ndarray, Y: np.ndarray, stat_names: list[str], random_state: int | None = None) -> dict:
     """對 Y 的每一維獨立訓練一個 GP，回傳 {stat_name: fitted GP}。"""
     from sklearn.gaussian_process import GaussianProcessRegressor
     from sklearn.gaussian_process.kernels import RBF, WhiteKernel
@@ -158,7 +158,8 @@ def fit_emulators(X: np.ndarray, Y: np.ndarray, stat_names: list[str]) -> dict:
         kernel = RBF(length_scale=np.ones(X.shape[1])) + WhiteKernel(noise_level=1.0)
         # ↓ normalize_y：統計量先標準化再學；n_restarts_optimizer=2：
         #   超參數最佳化多試 2 個起點，避免卡在局部最佳
-        gp = GaussianProcessRegressor(kernel=kernel, normalize_y=True, n_restarts_optimizer=2)
+        gp = GaussianProcessRegressor(kernel=kernel, normalize_y=True, n_restarts_optimizer=2,
+                                      random_state=random_state)
         # ↓ 用有效的 run 訓練：學出這些 θ 與這個統計量之間的關係
         gp.fit(x_norm[finite], y[finite])
         emulators[name] = gp
@@ -426,7 +427,7 @@ def main():
     # 不是方法 A 的小網格（runs/、petar_m45_grid.csv）。
     parser.add_argument("--runs-dir", type=Path, default=REPO_ROOT / "runs_training")
     parser.add_argument("--grid", type=Path,
-                        default=REPO_ROOT / "petar_m45_training_grid.csv")
+                        default=REPO_ROOT / "scripts" / "nbody_petar" / "grids" / "petar_m45_training_grid.csv")
     parser.add_argument("--targets", type=Path,
                         default=REPO_ROOT / "results" / "nbody_observed_targets.json")
     parser.add_argument("--output", type=Path,
