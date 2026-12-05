@@ -1,0 +1,77 @@
+{
+  "args": {
+    "n_single": 100000,
+    "n_pair": 100000,
+    "n_massive": 10000,
+    "old_n_syn": 40000,
+    "out": "results/fast_forward_benchmark.json"
+  },
+  "theta0": [
+    8.03,
+    0.33,
+    0.55,
+    2.38,
+    -0.01,
+    -0.5,
+    0.5
+  ],
+  "timing_s": {
+    "old_joint_model_per_eval": 0.030003259982913734,
+    "fast_init": 0.37209079996682703,
+    "fast_set_outer": 0.15318733998574316,
+    "fast_inner_per_eval": 0.0065214615000877526,
+    "fast_inner_grid_9x9": 0.5271338000893593
+  },
+  "lnL_at_theta0": {
+    "old_q_gamma_model": 1303.256082442858,
+    "fast_mcluster_matched": 1232.2261755569039
+  },
+  "inner_grid_best_at_outer0": {
+    "alpha": 2.6999999999999997,
+    "f_bin": 0.9500000000000001,
+    "lnL": 1300.5159100714195
+  },
+  "equivalence": {
+    "alpha_2.3": {
+      "tv_reweighted_vs_direct1": 0.0187457537041301,
+      "tv_reweighted_vs_direct2": 0.01721621985079958,
+      "tv_direct1_vs_direct2_noise_baseline": 0.019489098736296243
+    },
+    "alpha_2.8": {
+      "tv_reweighted_vs_direct1": 0.01727068894061325,
+      "tv_reweighted_vs_direct2": 0.017842291538487272,
+      "tv_direct1_vs_direct2_noise_baseline": 0.017932264252226878
+    },
+    "alpha_1.7": {
+      "tv_reweighted_vs_direct1": 0.024023327568604855,
+      "tv_reweighted_vs_direct2": 0.020794994254299537,
+      "tv_direct1_vs_direct2_noise_baseline": 0.02100079261821409
+    }
+  },
+  "ess": {
+    "alpha_1.5": {
+      "S": 99218.83406334897,
+      "R": 98443.0030032979,
+      "M": 8160.698905205422
+    },
+    "alpha_2.3": {
+      "S": 93497.2555025676,
+      "R": 87538.155181325,
+      "M": 4446.897249198966
+    },
+    "alpha_3.2": {
+      "S": 84880.81842228372,
+      "R": 72266.19892419144,
+      "M": 2671.6304115691514
+    }
+  },
+  "extrapolated_coarse_grid_single_core_hours": {
+    "n_outer": 3960,
+    "n_inner_per_outer": 81,
+    "n_old_evals": 1603800,
+    "fast": 0.7495682936421363,
+    "old": 13.366452322388067,
+    "note": "只算粗網格一輪、單核；不含精修輪。外推值，非實測"
+  },
+  "total_wall_s": 13.731446999823675
+}
